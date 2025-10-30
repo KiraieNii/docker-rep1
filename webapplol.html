@@ -1,0 +1,72 @@
+<!-- FILE: index.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hello Docker Webapp</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; display:flex; align-items:center; justify-content:center; height:100vh; margin:0; background:#f7fafc; }
+    .card { padding:2rem 2.5rem; border-radius:12px; box-shadow:0 6px 20px rgba(2,6,23,0.08); background:white; text-align:center; }
+    h1 { margin:0 0 0.25rem 0; font-size:1.6rem; }
+    p { margin:0; color:#475569 }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="greeting">Hello World</h1>
+    <p id="sub">from static HTML</p>
+  </div>
+
+  <script>
+    // Simple client-side script that writes the exact message requested
+    const greeting = document.getElementById('greeting');
+    const sub = document.getElementById('sub');
+
+    greeting.textContent = 'Hello World, from Docker!';
+    sub.textContent = 'Served from a containerized static site.';
+  </script>
+</body>
+</html>
+
+
+<!-- FILE: Dockerfile -->
+# Use nginx to serve a static single-page HTML
+FROM nginx:stable-alpine
+# Remove the default nginx index
+RUN rm -f /usr/share/nginx/html/*
+# Copy our single HTML file into nginx's web root
+COPY index.html /usr/share/nginx/html/index.html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+
+
+<!-- FILE: README.md -->
+# Hello Docker Webapp
+
+This is a tiny static web application that displays the message:
+
+> "Hello World, from Docker!"
+
+Files:
+- `index.html` — single-file static web page that updates the message with JavaScript.
+- `Dockerfile` — builds an nginx-based container image that serves `index.html`.
+
+## Build and run (local Docker)
+
+1. Build the image:
+
+```bash
+docker build -t hello-docker-webapp:latest .
+```
+
+2. Run the container, mapping port 8080 on your host to the container's port 80:
+
+```bash
+docker run --rm -p 8080:80 hello-docker-webapp:latest
+```
+
+3. Open your browser to `http://localhost:8080` and you should see the message.
+
+## Notes
+- If you want a Node/Express version, a multi-page app, or a Docker Compose setup, tell me which and I'll add it.
